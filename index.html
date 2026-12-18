@@ -1,15 +1,23 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Wasteofxanax Bong Game</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <title>WASTEOFXANAX Bong Game – Booster Edition</title>
   <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #141923;
+      --panel-2: #1c2433;
+      --text: #eef2f7;
+      --muted: #9aa6b8;
+      --accent: #38f29d;
+      --warn: #ffb020;
+      --danger: #ff4d6d;
+      --beer: #f5b727;
+      --vodka: #69b7ff;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -18,817 +26,604 @@
 
     body {
       margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #141118;
-      color: #f4f4f5;
       min-height: 100dvh;
+      background: radial-gradient(circle at top, #172030 0%, var(--bg) 68%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
-      justify-content: center;
-      overflow-x: hidden;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      gap: 10px;
     }
 
-    /* Cozy bedroom screen shake on cough */
-    @keyframes coughShake {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      15% { transform: translate(-8px, 4px) rotate(-1.2deg); }
-      30% { transform: translate(8px, -5px) rotate(1.2deg); }
-      45% { transform: translate(-6px, -3px) rotate(-0.8deg); }
-      60% { transform: translate(6px, 4px) rotate(0.8deg); }
-      75% { transform: translate(-3px, 2px) rotate(-0.4deg); }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .shake-active {
-      animation: coughShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    .topbar {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    /* Red screen pulse on cough */
-    @keyframes redPulse {
-      0% { opacity: 0; }
-      25% { opacity: 0.42; }
-      100% { opacity: 0; }
-    }
-    .cough-flash {
-      animation: redPulse 0.65s ease-out forwards;
+    .title {
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-size: 0.95rem;
     }
 
-    /* Bowl glow when inhaling */
-    @keyframes bowlPulse {
-      0%, 100% { filter: drop-shadow(0 0 4px #ff6a00) drop-shadow(0 0 10px #ff2e00); }
-      50% { filter: drop-shadow(0 0 10px #ffaa00) drop-shadow(0 0 18px #ff4500); }
+    .stats {
+      display: flex;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
-    .bowl-glow {
-      animation: bowlPulse 0.35s infinite ease-in-out;
+    .stats strong {
+      color: var(--text);
     }
 
-    /* Water bubble animation */
-    @keyframes bubbleRise {
-      0% { transform: translateY(0) scale(0.7); opacity: 0.9; }
-      100% { transform: translateY(-28px) scale(1.2); opacity: 0; }
+    .stage-wrap {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
     }
 
-    .bubble {
-      transform-origin: center;
-      opacity: 0;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      touch-action: none;
     }
 
-    .inhaling .bubble {
-      animation: bubbleRise 0.55s infinite linear;
+    .meters {
+      padding: 10px 12px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(0,0,0,0.22);
     }
 
-    .inhaling .bubble-2 { animation-delay: 0.18s; }
-    .inhaling .bubble-3 { animation-delay: 0.36s; }
-    .inhaling .bubble-4 { animation-delay: 0.1s; }
-
-    /* Live dot pulse */
-    @keyframes liveBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
-    .live-dot { animation: liveBlink 1.3s infinite ease-in-out; }
 
-    /* Big floating smoke puff canvas */
-    #smokeCanvas {
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      transition: width 60ms linear;
+      border-radius: 999px;
+    }
+
+    #fillBar { background: linear-gradient(90deg, #27d98a, #8effc8); }
+    #heatBar { background: linear-gradient(90deg, #ffb020, #ff4d6d); }
+
+    .boosters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-beer {
+      border-color: rgba(245,183,39,0.5);
+      box-shadow: inset 0 0 0 1px rgba(245,183,39,0.15);
+    }
+
+    .btn-vodka {
+      border-color: rgba(105,183,255,0.55);
+      box-shadow: inset 0 0 0 1px rgba(105,183,255,0.15);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-hit {
+      background: linear-gradient(180deg, #23c47b, #148a55);
+      border-color: rgba(255,255,255,0.2);
+      font-size: 1rem;
+      padding: 14px;
+    }
+
+    .btn-clear {
+      background: #2b1d24;
+      border-color: rgba(255,77,109,0.45);
+    }
+
+    .subbar {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .subbar button {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      background: var(--panel);
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(11,13,18,0.78);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+
+    .overlay {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 20;
+      background: rgba(9, 12, 18, 0.84);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 10px;
     }
 
-    /* Pop-up reaction text (e.g. HUST! / W HIT!) */
-    @keyframes popFade {
-      0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
-      18% { transform: translate(-50%, -12px) scale(1.15); opacity: 1; }
-      80% { transform: translate(-50%, -22px) scale(1); opacity: 1; }
-      100% { transform: translate(-50%, -36px) scale(0.95); opacity: 0; }
-    }
-    .pop-text {
-      position: absolute;
-      top: 26%;
-      left: 50%;
-      z-index: 35;
-      pointer-events: none;
-      font-weight: 900;
-      font-size: 2rem;
-      letter-spacing: -0.02em;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
-      animation: popFade 1.15s ease-out forwards;
+    .overlay.show {
+      display: flex;
     }
 
-    /* Chat message slide in */
-    @keyframes chatIn {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .chat-line {
-      animation: chatIn 0.2s ease-out forwards;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    .overlay h2 {
+      margin: 0;
+      font-size: 1.4rem;
     }
 
-    /* Action button styling */
-    .rip-btn {
-      background: linear-gradient(180deg, #53fc18 0%, #22c55e 100%);
-      color: #07140a;
-      border: 2px solid #baff99;
-      box-shadow: 0 6px 24px rgba(83, 252, 24, 0.3), inset 0 2px 0 rgba(255,255,255,0.45);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
-    }
-    .rip-btn:active, .rip-btn.is-pressed {
-      transform: scale(0.95) translateY(2px);
-      filter: brightness(1.08);
-      box-shadow: 0 2px 12px rgba(83, 252, 24, 0.45), inset 0 2px 4px rgba(0,0,0,0.2);
+    .overlay p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
   </style>
 </head>
 <body>
-  <div id="appShell" class="w-full max-w-[460px] min-h-[100dvh] flex flex-col justify-between bg-[#19141d] shadow-2xl border-x border-white/10 relative overflow-hidden">
-    <!-- Red Cough Pulse Overlay -->
-    <div id="coughOverlay" class="pointer-events-none absolute inset-0 bg-rose-600 opacity-0 z-40"></div>
+  <div class="app">
+    <div class="topbar">
+      <div class="title">WASTEOFXANAX BONG GAME</div>
+      <div class="stats">
+        <span>Score: <strong id="scoreVal">0</strong></span>
+        <span>Best: <strong id="bestVal">0</strong></span>
+        <span>Streak: <strong id="streakVal">x1.0</strong></span>
+      </div>
+    </div>
 
-    <!-- Top Stats Bar -->
-    <header class="px-3 pt-3 pb-2 bg-[#141018]/95 border-b border-white/10 z-30">
-      <div class="flex items-center justify-between mb-2">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded bg-[#53fc18] text-black text-[10px] font-black tracking-wider uppercase flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-black live-dot"></span> LIVE
-          </span>
-          <!-- Stylized Green Hemp Leaf Icon -->
-          <svg class="w-5 h-5 shrink-0 drop-shadow-[0_0_6px_rgba(83,252,24,0.65)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M32 6 C35 16 37 25 34 34 C41 25 48 18 56 16 C51 25 45 33 37 38 C46 35 54 34 60 36 C52 42 44 45 35 45 C39 48 44 51 48 54 C41 53 36 51 33 48 L33 58 L31 58 L31 48 C28 51 23 53 16 54 C20 51 25 48 29 45 C20 45 12 42 4 36 C10 34 18 35 27 38 C19 33 13 25 8 16 C16 18 23 25 30 34 C27 25 29 16 32 6 Z" fill="#53fc18" stroke="#166534" stroke-width="2" stroke-linejoin="round"/>
-          </svg>
-          <span class="text-xs font-extrabold tracking-tight text-white">Wasteofxanax Bong Game</span>
-        </div>
-        <button id="soundToggle" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer">
-          <span id="soundIcon">🔊</span>
-          <span id="soundLabel">Sound On</span>
-        </button>
+    <div class="stage-wrap">
+      <div class="status-pill" id="activeBoostPill">Booster: Keiner</div>
+      <canvas id="gameCanvas" width="520" height="360"></canvas>
+
+      <div class="overlay" id="gameOverOverlay">
+        <h2 id="gameOverTitle">OVERCOOKED!</h2>
+        <p id="gameOverReason">Zu viel Hitze in der Kammer.</p>
+        <p>Endstand: <strong id="finalScore">0</strong></p>
+        <button class="btn-hit" id="restartBtn">Nochmal spielen</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="bg-[#1e1824] rounded-xl border border-white/10 py-1.5 px-1">
-          <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Hits</div>
-          <div id="statRips" class="text-lg font-black text-white tabular-nums leading-tight">0</div>
+      <div class="meters">
+        <div>
+          <div class="meter-label"><span>Kammer</span><span id="fillText">0%</span></div>
+          <div class="bar"><i id="fillBar"></i></div>
         </div>
-        <div class="bg-[#1e1824] rounded-xl border border-white/10 py-1.5 px-1">
-          <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Best Rip</div>
-          <div id="statBest" class="text-lg font-black text-[#53fc18] tabular-nums leading-tight">0%</div>
-        </div>
-        <div class="bg-[#1e1824] rounded-xl border border-white/10 py-1.5 px-1">
-          <div class="text-[10px] uppercase tracking-wider text-zinc-400 font-bold">Streak</div>
-          <div id="statStreak" class="text-lg font-black text-amber-400 tabular-nums leading-tight">0x</div>
+        <div>
+          <div class="meter-label"><span>Hitze / Risiko</span><span id="heatText">0%</span></div>
+          <div class="bar"><i id="heatBar"></i></div>
         </div>
       </div>
-    </header>
+    </div>
 
-    <!-- Main Stream Scene -->
-    <main class="relative flex-1 flex flex-col justify-end overflow-hidden bg-[#6b5a4b]">
-      <!-- Animated Smoke Canvas -->
-      <canvas id="smokeCanvas"></canvas>
+    <div class="boosters">
+      <button class="btn-beer" id="beerBtn">🍺 Bier (Chill)</button>
+      <button class="btn-vodka" id="vodkaBtn">🥃 Amsterdam Vodka (Hard)</button>
+    </div>
 
-      <!-- Reaction Popups Container -->
-      <div id="popupLayer" class="pointer-events-none absolute inset-0 z-30"></div>
+    <div class="controls">
+      <button class="btn-hit" id="hitBtn">GEDRÜCKT HALTEN (SPACE)</button>
+      <button class="btn-clear" id="clearBtn">CARB / LEEREN</button>
+    </div>
 
-      <!-- Kick-Style Chat Overlay -->
-      <div class="absolute bottom-3 left-2.5 z-25 w-[64%] max-w-[270px] pointer-events-none">
-        <div class="text-[9px] font-black uppercase tracking-widest text-white/55 mb-1 pl-1">Chat</div>
-        <div id="chatBox" class="flex flex-col gap-1 text-[12px] leading-snug">
-          <div class="chat-line"><span class="font-extrabold text-amber-400">👑 Coolkds:</span> <span class="text-white font-semibold">yoooo</span></div>
-        </div>
-      </div>
-
-      <!-- Stylized SVG Bedroom & Streamer Scene -->
-      <svg id="sceneSvg" viewBox="0 0 460 390" class="w-full h-full block object-cover" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="wallLight" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#8a745f" />
-            <stop offset="55%" stop-color="#6f5d4c" />
-            <stop offset="100%" stop-color="#4e4036" />
-          </linearGradient>
-          <linearGradient id="ceilingGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#c9bfb3" />
-            <stop offset="100%" stop-color="#9e9284" />
-          </linearGradient>
-          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#d8f0ff" stop-opacity="0.35" />
-            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.18" />
-            <stop offset="100%" stop-color="#b8d9f0" stop-opacity="0.38" />
-          </linearGradient>
-          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#cf9974" />
-            <stop offset="100%" stop-color="#b07955" />
-          </linearGradient>
-          <linearGradient id="bandanaGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#9e434f" />
-            <stop offset="100%" stop-color="#68242e" />
-          </linearGradient>
-        </defs>
-
-        <!-- Bedroom Wall & Ceiling -->
-        <rect width="460" height="390" fill="url(#wallLight)" />
-        <polygon points="0,0 460,0 460,74 300,96 0,24" fill="url(#ceilingGrad)" />
-        <line x1="0" y1="24" x2="300" y2="96" stroke="#4f4338" stroke-width="2" />
-        <line x1="300" y1="96" x2="460" y2="74" stroke="#4f4338" stroke-width="2" />
-
-        <!-- Newport-Style Poster (Mirrored like webcam!) -->
-        <g transform="translate(86, 48) skewY(6)">
-          <rect x="0" y="0" width="112" height="148" fill="#d9d6cf" stroke="#3d352e" stroke-width="2" />
-          <rect x="0" y="72" width="112" height="76" fill="#0d856b" />
-          <text x="56" y="48" font-size="25" font-weight="900" fill="#18181b" text-anchor="middle" transform="scale(-1, 1) translate(-112, 0)">Newport</text>
-          <text x="56" y="102" font-size="16" font-weight="900" fill="#e65c2e" text-anchor="middle" transform="scale(-1, 1) translate(-112, 0)">PACKED WITH</text>
-          <text x="56" y="124" font-size="18" font-weight="900" fill="#e65c2e" text-anchor="middle" transform="scale(-1, 1) translate(-112, 0)">PLEASURE!</text>
-        </g>
-
-        <!-- Dominican Republic Flag on right wall -->
-        <g transform="translate(342, 108) rotate(-4)">
-          <rect x="0" y="0" width="70" height="44" rx="2" fill="#f8fafc" stroke="#3b312a" stroke-width="1.5" />
-          <rect x="0" y="0" width="30" height="18" fill="#002d62" />
-          <rect x="40" y="26" width="30" height="18" fill="#002d62" />
-          <rect x="40" y="0" width="30" height="18" fill="#ce1126" />
-          <rect x="0" y="26" width="30" height="18" fill="#ce1126" />
-          <!-- Mini center coat of arms -->
-          <rect x="32" y="19" width="6" height="6" rx="1" fill="#166534" />
-        </g>
-
-        <!-- Blue Gaming Chair Shoulder (right side) -->
-        <ellipse cx="425" cy="340" rx="52" ry="85" fill="#3a6cd6" stroke="#1e3a8a" stroke-width="3" />
-
-        <!-- Streamer Character -->
-        <g id="streamerGroup">
-          <!-- Back Dreadlocks -->
-          <path d="M276 135 Q310 185 312 290 Q320 315 304 345 L245 345 L245 140 Z" fill="#1b191d" />
-          <path d="M292 145 Q324 205 326 270" stroke="#2d2930" stroke-width="5" stroke-linecap="round" fill="none" />
-          <path d="M282 162 Q305 230 302 315" stroke="#2d2930" stroke-width="4" stroke-linecap="round" fill="none" />
-
-          <!-- Black Long-Sleeve Shirt / Shoulders -->
-          <path d="M122 390 L132 282 Q155 245 225 238 L312 238 Q372 248 395 296 L422 390 Z" fill="#18181b" stroke="#0d0d10" stroke-width="2" />
-          <!-- Shirt fold highlight -->
-          <path d="M250 285 Q310 278 360 320" stroke="#2c2c33" stroke-width="4" fill="none" stroke-linecap="round" />
-
-          <!-- Neck -->
-          <rect x="218" y="195" width="48" height="48" rx="16" fill="#b37b56" />
-
-          <!-- Head / Face -->
-          <ellipse cx="235" cy="148" rx="44" ry="52" fill="url(#skinGrad)" />
-          <!-- Ear -->
-          <ellipse cx="277" cy="142" rx="9" ry="15" fill="#c58f6a" stroke="#9e6c4b" stroke-width="1.5" />
-
-          <!-- Red Paisley Bandana -->
-          <path d="M192 126 Q192 68 242 66 Q290 66 292 118 Q265 130 192 126 Z" fill="url(#bandanaGrad)" stroke="#4f1a22" stroke-width="2" />
-          <!-- Paisley dots pattern -->
-          <g fill="#e5b8bd" opacity="0.72">
-            <circle cx="215" cy="94" r="3" />
-            <circle cx="242" cy="84" r="3.5" />
-            <circle cx="268" cy="92" r="3" />
-            <circle cx="228" cy="108" r="2.2" />
-            <circle cx="258" cy="108" r="2.5" />
-            <path d="M206 112 Q212 108 216 114" stroke="#e5b8bd" stroke-width="1.5" fill="none" />
-            <path d="M245 98 Q251 94 255 100" stroke="#e5b8bd" stroke-width="1.5" fill="none" />
-          </g>
-          <!-- Bandana knot tail -->
-          <path d="M286 122 L294 148 L280 144 Z" fill="#7c2e39" />
-
-          <!-- Eyebrows -->
-          <path id="browLeft" d="M200 132 Q212 126 222 132" stroke="#18161a" stroke-width="4.5" stroke-linecap="round" fill="none" />
-          <path id="browRight" d="M236 132 Q248 126 260 132" stroke="#18161a" stroke-width="4.5" stroke-linecap="round" fill="none" />
-
-          <!-- Eyes (closed chill while hitting) -->
-          <path d="M202 146 Q212 151 221 146" stroke="#1f1713" stroke-width="3" stroke-linecap="round" fill="none" />
-          <path d="M237 146 Q248 151 258 146" stroke="#1f1713" stroke-width="3" stroke-linecap="round" fill="none" />
-
-          <!-- Nose -->
-          <path d="M226 146 Q220 166 230 168 Q237 168 238 164" stroke="#8a5a3a" stroke-width="2.5" fill="none" stroke-linecap="round" />
-
-          <!-- Goatee / Beard -->
-          <path d="M214 186 Q230 202 246 186 Q246 218 228 224 Q212 216 214 186 Z" fill="#18161a" />
-          <!-- Mouth near mouthpiece -->
-          <ellipse id="mouthShape" cx="216" cy="184" rx="7" ry="5" fill="#7a423a" />
-
-          <!-- Glass Beaker Bong -->
-          <g id="bongGroup" transform="translate(118, 176) rotate(22, 95, 105)">
-            <!-- Neck tube -->
-            <rect x="64" y="0" width="24" height="72" rx="4" fill="url(#glassGrad)" stroke="#cbd5e1" stroke-width="2" />
-            <!-- Mouthpiece rim -->
-            <ellipse cx="76" cy="2" rx="14" ry="5" fill="#18181b" stroke="#94a3b8" stroke-width="1.5" />
-
-            <!-- Beaker base -->
-            <polygon points="64,68 88,68 118,128 34,128" fill="url(#glassGrad)" stroke="#cbd5e1" stroke-width="2" />
-            <ellipse cx="76" cy="128" rx="42" ry="12" fill="#8b7355" fill-opacity="0.45" stroke="#cbd5e1" stroke-width="2" />
-
-            <!-- Bong Water -->
-            <polygon points="44,104 108,104 117,127 35,127" fill="#c7b299" fill-opacity="0.55" />
-
-            <!-- Dynamic Smoke fill inside bong chamber -->
-            <rect id="bongSmokeNeck" x="66" y="70" width="20" height="0" rx="2" fill="#f1f5f9" opacity="0.82" />
-            <polygon id="bongSmokeBase" points="48,104 104,104 112,120 40,120" fill="#f8fafc" opacity="0" />
-
-            <!-- Animated Bubbles inside water -->
-            <circle class="bubble" cx="62" cy="118" r="4" fill="#ffffff" />
-            <circle class="bubble bubble-2" cx="76" cy="122" r="5" fill="#ffffff" />
-            <circle class="bubble bubble-3" cx="88" cy="116" r="3.5" fill="#ffffff" />
-            <circle class="bubble bubble-4" cx="70" cy="120" r="3" fill="#ffffff" />
-
-            <!-- Downstem & Bowl -->
-            <line x1="48" y1="88" x2="26" y2="54" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
-            <path d="M16 44 L34 44 L29 58 L21 58 Z" fill="#94a3b8" stroke="#475569" stroke-width="1.5" />
-            <!-- Glowing Ember in Bowl -->
-            <ellipse id="bowlEmber" cx="25" cy="44" rx="8" ry="3.5" fill="#3a2618" />
-          </g>
-
-          <!-- Hand holding the bong -->
-          <g>
-            <ellipse cx="152" cy="282" rx="18" ry="24" fill="#c8926c" stroke="#8a5a3a" stroke-width="1.5" />
-            <rect x="132" y="258" width="26" height="9" rx="4.5" fill="#cf9974" stroke="#8a5a3a" stroke-width="1.2" />
-            <rect x="134" y="269" width="26" height="9" rx="4.5" fill="#cf9974" stroke="#8a5a3a" stroke-width="1.2" />
-            <rect x="136" y="280" width="24" height="9" rx="4.5" fill="#cf9974" stroke="#8a5a3a" stroke-width="1.2" />
-            <!-- Thumb -->
-            <ellipse cx="176" cy="278" rx="9" ry="6" fill="#cf9974" stroke="#8a5a3a" stroke-width="1.2" />
-          </g>
-        </g>
-      </svg>
-    </main>
-
-    <!-- Bottom Controls: Rip Meter + Big Touch Button -->
-    <footer class="px-4 pt-3 pb-5 bg-[#141018] border-t border-white/10 z-30 relative">
-      <!-- Subtle Hemp Leaf Watermark -->
-      <svg class="pointer-events-none absolute right-3 bottom-3 w-16 h-16 opacity-[0.06]" viewBox="0 0 64 64" fill="#53fc18" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path d="M32 6 C35 16 37 25 34 34 C41 25 48 18 56 16 C51 25 45 33 37 38 C46 35 54 34 60 36 C52 42 44 45 35 45 C39 48 44 51 48 54 C41 53 36 51 33 48 L33 58 L31 58 L31 48 C28 51 23 53 16 54 C20 51 25 48 29 45 C20 45 12 42 4 36 C10 34 18 35 27 38 C19 33 13 25 8 16 C16 18 23 25 30 34 C27 25 29 16 32 6 Z"/>
-      </svg>
-
-      <!-- Rip / Lung Meter -->
-      <div class="mb-3">
-        <div class="flex justify-between items-center text-xs font-extrabold mb-1.5">
-          <span class="uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 64 64" fill="#53fc18" aria-hidden="true">
-              <path d="M32 6 C35 16 37 25 34 34 C41 25 48 18 56 16 C51 25 45 33 37 38 C46 35 54 34 60 36 C52 42 44 45 35 45 C39 48 44 51 48 54 C41 53 36 51 33 48 L33 58 L31 58 L31 48 C28 51 23 53 16 54 C20 51 25 48 29 45 C20 45 12 42 4 36 C10 34 18 35 27 38 C19 33 13 25 8 16 C16 18 23 25 30 34 C27 25 29 16 32 6 Z"/>
-            </svg>
-            Lung Capacity
-          </span>
-          <span id="meterLabel" class="text-[#53fc18] tabular-nums">0%</span>
-        </div>
-        <div class="w-full h-4 rounded-full bg-zinc-900 border border-white/15 p-0.5 overflow-hidden">
-          <div id="meterFill" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-400 via-[#53fc18] to-rose-500 transition-[width] duration-75 shadow-[0_0_12px_rgba(83,252,24,0.6)]"></div>
-        </div>
-        <div class="flex justify-between text-[10px] font-semibold text-zinc-500 mt-1">
-          <span>Light</span>
-          <span class="text-amber-400/90">Sweet Spot: 70–95%</span>
-          <span class="text-rose-400">100% Cough!</span>
-        </div>
-      </div>
-
-      <!-- Big Hold Button -->
-      <button id="ripButton" class="rip-btn w-full py-4 rounded-2xl text-xl font-black tracking-tight flex items-center justify-center gap-2.5 cursor-pointer select-none">
-        <svg class="w-6 h-6 shrink-0" viewBox="0 0 64 64" fill="#07140a" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M32 6 C35 16 37 25 34 34 C41 25 48 18 56 16 C51 25 45 33 37 38 C46 35 54 34 60 36 C52 42 44 45 35 45 C39 48 44 51 48 54 C41 53 36 51 33 48 L33 58 L31 58 L31 48 C28 51 23 53 16 54 C20 51 25 48 29 45 C20 45 12 42 4 36 C10 34 18 35 27 38 C19 33 13 25 8 16 C16 18 23 25 30 34 C27 25 29 16 32 6 Z"/>
-        </svg>
-        <span id="ripBtnText">Hold to Rip</span>
-      </button>
-
-      <p class="text-center text-[11px] font-semibold text-zinc-400 mt-2">
-        Hold Spacebar or press &amp; hold the green button to rip
-      </p>
-    </footer>
+    <div class="subbar">
+      <button id="muteBtn">🔊 Sound: AN</button>
+      <button id="copyLinkBtn">🔗 Link kopieren</button>
+    </div>
   </div>
 
   <script>
-    // =========================================================================
-    // WEB AUDIO API: BONG BUBBLE & COUGH/EXHALE SOUNDS
-    // =========================================================================
-    class BongAudio {
-      constructor() {
-        this.enabled = true;
-        this.ctx = null;
-        this.bubbleTimer = null;
-      }
-      init() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-      }
-      startBubbles() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx || this.bubbleTimer) return;
-        this.bubbleTimer = setInterval(() => {
-          if (!this.enabled || !this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          const baseFreq = 160 + Math.random() * 140;
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(baseFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.9, now + 0.07);
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.085);
-        }, 95);
-      }
-      stopBubbles() {
-        clearInterval(this.bubbleTimer);
-        this.bubbleTimer = null;
-      }
-      playExhale(power) {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        const duration = 0.45 + (power / 100) * 0.75;
-        const bufferSize = Math.floor(this.ctx.sampleRate * duration);
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-        }
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
+    const LIVE_URL = "https://coolkds77.github.io/WASTEOFXANAX-BongGame/";
+    const BEST_KEY = "wox_bong_best_v2";
 
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(650, this.ctx.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(220, this.ctx.currentTime + duration);
-        filter.Q.value = 1.4;
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
 
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.18, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+    const scoreVal = document.getElementById("scoreVal");
+    const bestVal = document.getElementById("bestVal");
+    const streakVal = document.getElementById("streakVal");
+    const fillBar = document.getElementById("fillBar");
+    const heatBar = document.getElementById("heatBar");
+    const fillText = document.getElementById("fillText");
+    const heatText = document.getElementById("heatText");
+    const activeBoostPill = document.getElementById("activeBoostPill");
 
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.ctx.destination);
-        noise.start();
+    const beerBtn = document.getElementById("beerBtn");
+    const vodkaBtn = document.getElementById("vodkaBtn");
+    const hitBtn = document.getElementById("hitBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const gameOverTitle = document.getElementById("gameOverTitle");
+    const gameOverReason = document.getElementById("gameOverReason");
+    const finalScore = document.getElementById("finalScore");
+    const restartBtn = document.getElementById("restartBtn");
+
+    let bestScore = Number(localStorage.getItem(BEST_KEY) || 0);
+    bestVal.textContent = bestScore;
+
+    // Web Audio API
+    let audioCtx = null;
+    let muted = false;
+    let bubbleTimer = 0;
+
+    function ensureAudio() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
       }
-      playCough() {
-        if (!this.enabled) return;
-        this.init();
-        if (!this.ctx) return;
-        [0, 0.2].forEach(offset => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          const t = this.ctx.currentTime + offset;
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(190, t);
-          osc.frequency.exponentialRampToValueAtTime(85, t + 0.13);
-          gain.gain.setValueAtTime(0.11, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.15);
-        });
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", gainVal = 0.08, slideTo = null) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playBubble() {
+      const base = 180 + Math.random() * 160;
+      playTone(base, 0.09, "triangle", 0.05, base * 1.45);
+    }
+
+    function playBoostSound(kind) {
+      if (kind === "beer") {
+        playTone(260, 0.14, "sine", 0.08, 330);
+      } else {
+        playTone(520, 0.12, "sawtooth", 0.07, 780);
+        setTimeout(() => playTone(390, 0.14, "triangle", 0.07, 240), 90);
       }
     }
-    const audio = new BongAudio();
 
-    // =========================================================================
-    // GAME STATE
-    // =========================================================================
+    function playClearSound(bonus) {
+      if (bonus) {
+        playTone(440, 0.12, "triangle", 0.08, 660);
+        setTimeout(() => playTone(660, 0.18, "sine", 0.08, 880), 90);
+      } else {
+        playTone(220, 0.16, "sawtooth", 0.06, 110);
+      }
+    }
+
+    // Game State
     const state = {
-      isInhaling: false,
-      meter: 0,
-      rips: 0,
-      bestCloud: 0,
-      streak: 0,
-      rafId: null,
-      lastTime: 0,
-      pullChatTimer: 0,
-      rosterIndex: 0,
-      recentMessages: new Set(),
+      holding: false,
+      gameOver: false,
+      score: 0,
+      streak: 1.0,
+      fill: 0,       // 0..100
+      heat: 0,       // 0..100
+      boostType: null, // 'beer' | 'vodka' | null
+      boostTimer: 0,
+      beerCooldown: 0,
+      vodkaCooldown: 0,
+      bubbles: [],
+      smoke: [],
+      toast: "",
+      toastTimer: 0
     };
 
-    const CHAT_ROSTER = [
-      { user: 'Snapking', color: 'text-emerald-300', crown: false },
-      { user: 'Coolkds', color: 'text-amber-400', crown: true },
-      { user: 'Traain', color: 'text-orange-400', crown: false },
-      { user: 'Markynextdoor', color: 'text-fuchsia-300', crown: false },
-      { user: 'Baddyliv', color: 'text-pink-400', crown: false },
-      { user: 'Razo97', color: 'text-sky-400', crown: false },
-      { user: 'Rip Michael', color: 'text-[#53fc18]', crown: false },
-      { user: 'TashaToxic', color: 'text-rose-300', crown: false },
-      { user: 'Cash Refunder', color: 'text-lime-300', crown: false },
-    ];
-
-    const PULL_LINES = [
-      'keep pulling bro it is milking!',
-      'dont stop now the chamber is white',
-      'clear the whole piece!!',
-      'bubble check!!',
-      'lungs on overdrive rn',
-      'hold it in a sec...',
-      'bro is fighting for his life',
-      'that bowl is glowing crazy',
-    ];
-
-    const HYPE_LINES = [
-      'yoooo massive cloud',
-      'huge rip W',
-      'bro sent that to the moon',
-      'lungs of steel!',
-      'cleanest rip all stream!',
-      'W RIP 🔥🔥🔥',
-      'refunding my doubt after that one',
-      'certified streamer moment',
-      'zero hesitation on the clear',
-    ];
-
-    const COUGH_LINES = [
-      'HAHAHAHA 😂',
-      'L too big bro!',
-      'grab some water ASAP',
-      'lungs left the chat 💀',
-      'bro coughed in 4K',
-      'someone get him a tissue',
-      'way too greedy with the bowl',
-      'toxic coughing arc unlocked',
-    ];
-
-    const COUGH_MESSAGES = [
-      { user: 'Coolkds', color: 'text-amber-400', msg: 'HAHAHAHA 😂', crown: true },
-      { user: 'ChatMod', color: 'text-rose-400', msg: 'L too big bro!' },
-      { user: 'NightVibes', color: 'text-[#53fc18]', msg: 'grab some water ASAP' },
-      { user: 'KickFan99', color: 'text-purple-300', msg: 'lungs left the chat 💀' },
-    ];
-
-    // =========================================================================
-    // DOM ELEMENTS
-    // =========================================================================
-    const appShell = document.getElementById('appShell');
-    const coughOverlay = document.getElementById('coughOverlay');
-    const sceneSvg = document.getElementById('sceneSvg');
-    const bowlEmber = document.getElementById('bowlEmber');
-    const bongSmokeNeck = document.getElementById('bongSmokeNeck');
-    const bongSmokeBase = document.getElementById('bongSmokeBase');
-    const meterFill = document.getElementById('meterFill');
-    const meterLabel = document.getElementById('meterLabel');
-    const statRips = document.getElementById('statRips');
-    const statBest = document.getElementById('statBest');
-    const statStreak = document.getElementById('statStreak');
-    const ripButton = document.getElementById('ripButton');
-    const ripBtnText = document.getElementById('ripBtnText');
-    const chatBox = document.getElementById('chatBox');
-    const popupLayer = document.getElementById('popupLayer');
-
-    // =========================================================================
-    // SMOKE PARTICLE CANVAS
-    // =========================================================================
-    const canvas = document.getElementById('smokeCanvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    function spawnSmokeCloud(power) {
-      const count = Math.floor(18 + (power / 100) * 52);
-      const originX = canvas.width * 0.47;
-      const originY = canvas.height * 0.47;
-
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: originX + (Math.random() - 0.5) * 20,
-          y: originY + (Math.random() - 0.5) * 14,
-          vx: (Math.random() - 0.35) * (1.8 + power / 40),
-          vy: -(0.9 + Math.random() * 2.2 + power / 85),
-          radius: 10 + Math.random() * (14 + power / 5),
-          alpha: 0.42 + Math.random() * 0.32,
-          grow: 0.35 + Math.random() * 0.55,
-        });
-      }
+    function showToast(msg) {
+      state.toast = msg;
+      state.toastTimer = 1.6;
     }
 
-    function updateParticles() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= 0.99;
-        p.radius += p.grow;
-        p.alpha -= 0.0065;
-        if (p.alpha <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
-        grad.addColorStop(0, `rgba(245, 245, 248, ${p.alpha})`);
-        grad.addColorStop(1, `rgba(220, 220, 230, 0)`);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    function activateBoost(type) {
+      if (state.gameOver) return;
+      if (type === "beer" && state.beerCooldown > 0) return;
+      if (type === "vodka" && state.vodkaCooldown > 0) return;
 
-    // =========================================================================
-    // CHAT & POPUP HELPERS
-    // =========================================================================
-    function pickNextRosterUser() {
-      const entry = CHAT_ROSTER[state.rosterIndex % CHAT_ROSTER.length];
-      state.rosterIndex = (state.rosterIndex + 1) % CHAT_ROSTER.length;
-      return entry;
-    }
-
-    function pickNonRepeatingLine(lines) {
-      const candidates = lines.filter(line => !state.recentMessages.has(line));
-      const pool = candidates.length ? candidates : lines;
-      const chosen = pool[Math.floor(Math.random() * pool.length)];
-
-      state.recentMessages.add(chosen);
-      if (state.recentMessages.size > 14) {
-        const oldest = state.recentMessages.values().next().value;
-        state.recentMessages.delete(oldest);
-      }
-      return chosen;
-    }
-
-    function addChatMessage(lines, forcedUser = null) {
-      const member = forcedUser || pickNextRosterUser();
-      const msg = pickNonRepeatingLine(lines);
-      const div = document.createElement('div');
-      div.className = 'chat-line';
-      div.innerHTML = `<span class="font-extrabold ${member.color}">${member.crown ? '👑 ' : ''}${member.user}:</span> <span class="text-white font-semibold">${msg}</span>`;
-      chatBox.appendChild(div);
-      while (chatBox.children.length > 5) {
-        chatBox.removeChild(chatBox.firstChild);
-      }
-    }
-
-    function showPopup(text, colorClass = 'text-[#53fc18]') {
-      const el = document.createElement('div');
-      el.className = `pop-text ${colorClass}`;
-      el.textContent = text;
-      popupLayer.appendChild(el);
-      setTimeout(() => el.remove(), 1200);
-    }
-
-    function updateVisuals() {
-      const pct = Math.round(state.meter);
-      meterFill.style.width = `${Math.min(100, pct)}%`;
-      meterLabel.textContent = `${pct}%`;
-
-      if (pct >= 75 && pct < 100) {
-        meterLabel.className = 'text-amber-300 tabular-nums';
+      state.boostType = type;
+      if (type === "beer") {
+        state.boostTimer = 7.5;
+        state.beerCooldown = 12.0;
+        state.heat = Math.max(0, state.heat - 14);
+        state.score += 35;
+        showToast("🍺 Bier aktiv: Kammer stabilisiert!");
       } else {
-        meterLabel.className = 'text-[#53fc18] tabular-nums';
+        state.boostTimer = 6.0;
+        state.vodkaCooldown = 14.0;
+        state.heat = Math.min(100, state.heat + 12);
+        state.streak = Math.min(4.0, +(state.streak + 0.4).toFixed(1));
+        showToast("🥃 Amsterdam Vodka: Hard-Boost & Risiko!");
       }
-
-      // Fill bong neck smoke proportionally
-      const smokeHeight = Math.round((state.meter / 100) * 62);
-      bongSmokeNeck.setAttribute('y', String(70 - smokeHeight));
-      bongSmokeNeck.setAttribute('height', String(smokeHeight));
-      bongSmokeBase.setAttribute('opacity', String((state.meter / 100) * 0.78));
-
-      statRips.textContent = state.rips;
-      statBest.textContent = `${state.bestCloud}%`;
-      statStreak.textContent = `${state.streak}x`;
+      playBoostSound(type);
+      updateBest();
     }
 
-    // =========================================================================
-    // CORE GAME ACTIONS
-    // =========================================================================
-    function startInhale() {
-      if (state.isInhaling) return;
-      state.isInhaling = true;
-      state.pullChatTimer = 0.25;
-      sceneSvg.classList.add('inhaling');
-      bowlEmber.classList.add('bowl-glow');
-      bowlEmber.setAttribute('fill', '#ff6a00');
-      ripButton.classList.add('is-pressed');
-      ripBtnText.textContent = 'Ripping...';
-      audio.startBubbles();
-      addChatMessage(PULL_LINES);
-    }
-
-    function releaseExhale() {
-      if (!state.isInhaling) return;
-      state.isInhaling = false;
-      state.pullChatTimer = 0;
-      sceneSvg.classList.remove('inhaling');
-      bowlEmber.classList.remove('bowl-glow');
-      bowlEmber.setAttribute('fill', '#3a2618');
-      ripButton.classList.remove('is-pressed');
-      ripBtnText.textContent = 'Hold to Rip';
-      audio.stopBubbles();
-
-      const power = Math.round(state.meter);
-      if (power >= 12) {
-        state.rips += 1;
-        state.streak += 1;
-        if (power > state.bestCloud) state.bestCloud = power;
-
-        spawnSmokeCloud(power);
-        audio.playExhale(power);
-
-        if (power >= 70) {
-          showPopup(`Massive Rip! ${power}%`, 'text-[#53fc18]');
-          addChatMessage(HYPE_LINES);
-          setTimeout(() => addChatMessage(HYPE_LINES), 240);
-        } else {
-          showPopup(`${power}% Cloud`, 'text-white');
-          addChatMessage(HYPE_LINES);
-        }
+    function clearChamber() {
+      if (state.gameOver) return;
+      if (state.fill < 15) {
+        showToast("Kammer ist fast leer.");
+        return;
       }
-
-      state.meter = 0;
-      updateVisuals();
+      const cleanSweetSpot = state.fill >= 55 && state.heat <= 82;
+      const gained = Math.round(state.fill * (cleanSweetSpot ? 2.2 : 1.0) * state.streak);
+      state.score += gained;
+      if (cleanSweetSpot) {
+        state.streak = Math.min(4.0, +(state.streak + 0.2).toFixed(1));
+        showToast(`Clean Clear! +${gained}`);
+      } else {
+        state.streak = 1.0;
+        showToast(`Cleared: +${gained} (Streak reset)`);
+      }
+      state.fill = 0;
+      state.heat = Math.max(0, state.heat - 25);
+      playClearSound(cleanSweetSpot);
+      updateBest();
     }
 
-    function triggerCough() {
-      state.isInhaling = false;
-      state.pullChatTimer = 0;
-      state.meter = 0;
-      state.streak = 0;
-      sceneSvg.classList.remove('inhaling');
-      bowlEmber.classList.remove('bowl-glow');
-      bowlEmber.setAttribute('fill', '#3a2618');
-      ripButton.classList.remove('is-pressed');
-      ripBtnText.textContent = 'Hold to Rip';
-      audio.stopBubbles();
-      audio.playCough();
-
-      appShell.classList.remove('shake-active');
-      void appShell.offsetWidth;
-      appShell.classList.add('shake-active');
-
-      coughOverlay.classList.remove('cough-flash');
-      void coughOverlay.offsetWidth;
-      coughOverlay.classList.add('cough-flash');
-
-      showPopup('COUGHED! Too big!', 'text-rose-500');
-      spawnSmokeCloud(35);
-      addChatMessage(COUGH_LINES);
-      setTimeout(() => addChatMessage(COUGH_LINES), 240);
-      updateVisuals();
+    function triggerGameOver(title, reason) {
+      state.gameOver = true;
+      state.holding = false;
+      finalScore.textContent = state.score;
+      gameOverTitle.textContent = title;
+      gameOverReason.textContent = reason;
+      gameOverOverlay.classList.add("show");
+      playTone(170, 0.45, "sawtooth", 0.09, 65);
+      updateBest();
     }
 
-    // Main loop
+    function resetGame() {
+      state.holding = false;
+      state.gameOver = false;
+      state.score = 0;
+      state.streak = 1.0;
+      state.fill = 0;
+      state.heat = 0;
+      state.boostType = null;
+      state.boostTimer = 0;
+      state.beerCooldown = 0;
+      state.vodkaCooldown = 0;
+      state.bubbles = [];
+      state.smoke = [];
+      state.toast = "";
+      state.toastTimer = 0;
+      gameOverOverlay.classList.remove("show");
+      updateBest();
+    }
+
+    function updateBest() {
+      if (state.score > bestScore) {
+        bestScore = state.score;
+        localStorage.setItem(BEST_KEY, String(bestScore));
+      }
+      scoreVal.textContent = state.score;
+      bestVal.textContent = bestScore;
+      streakVal.textContent = `x${state.streak.toFixed(1)}`;
+    }
+
+    // Input bindings
+    function setHolding(val) {
+      if (state.gameOver) return;
+      state.holding = val;
+      if (val) ensureAudio();
+    }
+
+    hitBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); setHolding(true); });
+    window.addEventListener("pointerup", () => setHolding(false));
+    window.addEventListener("pointercancel", () => setHolding(false));
+
+    canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); setHolding(true); });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) setHolding(true);
+      } else if (e.key === "c" || e.key === "C") {
+        clearChamber();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") setHolding(false);
+    });
+
+    beerBtn.addEventListener("click", () => activateBoost("beer"));
+    vodkaBtn.addEventListener("click", () => activateBoost("vodka"));
+    clearBtn.addEventListener("click", clearChamber);
+    restartBtn.addEventListener("click", resetGame);
+
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? "🔇 Sound: AUS" : "🔊 Sound: AN";
+    });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(LIVE_URL);
+        showToast("Link kopiert!");
+      } catch {
+        showToast(LIVE_URL);
+      }
+    });
+
+    // Loop
+    let lastTime = performance.now();
     function loop(now) {
-      const dt = Math.min(0.05, (now - state.lastTime) / 1000 || 0.016);
-      state.lastTime = now;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
 
-      if (state.isInhaling) {
-        state.meter += dt * 46; // ~2.1s to reach 100%
-        state.pullChatTimer -= dt;
-        if (state.pullChatTimer <= 0 && state.meter < 100) {
-          addChatMessage(PULL_LINES);
-          state.pullChatTimer = 0.85;
+      if (!state.gameOver) {
+        if (state.beerCooldown > 0) state.beerCooldown = Math.max(0, state.beerCooldown - dt);
+        if (state.vodkaCooldown > 0) state.vodkaCooldown = Math.max(0, state.vodkaCooldown - dt);
+
+        if (state.boostTimer > 0) {
+          state.boostTimer = Math.max(0, state.boostTimer - dt);
+          if (state.boostTimer === 0) state.boostType = null;
         }
-        if (state.meter >= 100) {
-          triggerCough();
-        } else {
-          updateVisuals();
+
+        const isBeer = state.boostType === "beer";
+        const isVodka = state.boostType === "vodka";
+
+        const fillRate = state.holding ? (isVodka ? 44 : isBeer ? 26 : 30) : -8;
+        const heatRate = state.holding
+          ? (isVodka ? 29 : isBeer ? 12 : 19)
+          : (isBeer ? -16 : isVodka ? -5 : -10);
+
+        state.fill = Math.max(0, Math.min(100, state.fill + fillRate * dt));
+        state.heat = Math.max(0, Math.min(100, state.heat + heatRate * dt));
+
+        if (state.holding) {
+          const pts = (isVodka ? 36 : isBeer ? 20 : 16) * state.streak * dt;
+          state.score += Math.round(pts);
+          updateBest();
+
+          bubbleTimer -= dt;
+          if (bubbleTimer <= 0) {
+            bubbleTimer = isVodka ? 0.08 : 0.14;
+            playBubble();
+            state.bubbles.push({
+              x: 260 + (Math.random() - 0.5) * 44,
+              y: 295,
+              r: 3 + Math.random() * 5,
+              vy: 55 + Math.random() * 45
+            });
+          }
+
+          if (Math.random() < 0.45) {
+            state.smoke.push({
+              x: 260 + (Math.random() - 0.5) * 24,
+              y: 95,
+              r: 8 + Math.random() * 10,
+              alpha: 0.45,
+              vy: -35 - Math.random() * 25
+            });
+          }
+        }
+
+        if (state.heat >= 100) {
+          triggerGameOver(
+            "OVERCOOKED!",
+            isVodka
+              ? "Amsterdam Vodka + Hitze war zu heftig für die Kammer."
+              : "Die Bong ist zu heiß gelaufen."
+          );
         }
       }
 
-      updateParticles();
-      state.rafId = requestAnimationFrame(loop);
+      if (state.toastTimer > 0) state.toastTimer = Math.max(0, state.toastTimer - dt);
+
+      // Update UI
+      fillBar.style.width = `${state.fill}%`;
+      heatBar.style.width = `${state.heat}%`;
+      fillText.textContent = `${Math.round(state.fill)}%`;
+      heatText.textContent = `${Math.round(state.heat)}%`;
+
+      beerBtn.disabled = state.gameOver || state.beerCooldown > 0;
+      vodkaBtn.disabled = state.gameOver || state.vodkaCooldown > 0;
+      beerBtn.textContent = state.beerCooldown > 0
+        ? `🍺 Bier (${state.beerCooldown.toFixed(1)}s)`
+        : "🍺 Bier (Chill)";
+      vodkaBtn.textContent = state.vodkaCooldown > 0
+        ? `🥃 Vodka (${state.vodkaCooldown.toFixed(1)}s)`
+        : "🥃 Amsterdam Vodka (Hard)";
+
+      if (state.boostType === "beer") {
+        activeBoostPill.textContent = `Booster: 🍺 Bier (${state.boostTimer.toFixed(1)}s)`;
+      } else if (state.boostType === "vodka") {
+        activeBoostPill.textContent = `Booster: 🥃 Vodka (${state.boostTimer.toFixed(1)}s)`;
+      } else {
+        activeBoostPill.textContent = "Booster: Keiner";
+      }
+
+      draw(dt);
+      requestAnimationFrame(loop);
     }
 
-    // =========================================================================
-    // INPUT LISTENERS (KEYBOARD + MOUSE + TOUCH)
-    // =========================================================================
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !e.repeat) {
-        e.preventDefault();
-        startInhale();
-      }
-    });
-    window.addEventListener('keyup', (e) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        releaseExhale();
-      }
-    });
+    function draw(dt) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    ripButton.addEventListener('mousedown', (e) => { e.preventDefault(); startInhale(); });
-    window.addEventListener('mouseup', () => { if (state.isInhaling) releaseExhale(); });
-
-    ripButton.addEventListener('touchstart', (e) => { e.preventDefault(); startInhale(); }, { passive: false });
-    window.addEventListener('touchend', () => { if (state.isInhaling) releaseExhale(); });
-
-    // Sound toggle
-    document.getElementById('soundToggle').addEventListener('click', () => {
-      audio.enabled = !audio.enabled;
-      document.getElementById('soundIcon').textContent = audio.enabled ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = audio.enabled ? 'Sound On' : 'Muted';
-      if (!audio.enabled) audio.stopBubbles();
-    });
-
-    updateVisuals();
-    state.lastTime = performance.now();
-    requestAnimationFrame(loop);
-  </script>
-</body>
-</html>
-```
+      // Background glow based on active booster
+      const grad = ctx.createRadialGradient(260, 210, 20, 260, 210, 240);
+      if (state.boostType === "beer") {
+        grad.addColorStop(0, "rgba(245,183,39,0.22)");
+      } else if (state.boostType === "vodka") {
+        grad.addColorStop(0, "rgba(105,183,255,
